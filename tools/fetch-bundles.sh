@@ -79,7 +79,24 @@ fetch_pem \
   "$REPO_ROOT/tsa-roots/globalsign.pem" || true
 
 echo
-echo "eIDAS QTSPs: deferred — requires LOTL XML parsing via tools/extract-eidas-qtsps.py."
-echo "  See README §'Sources of each bundle' for the canonical extraction recipe."
+echo "Refreshing eIDAS QTSPs via the LOTL extraction script..."
+if command -v python3 >/dev/null 2>&1; then
+  python3 "$REPO_ROOT/tools/extract-eidas-qtsps.py" "$REPO_ROOT/eidas-qtsps.pem" || \
+    echo "  WARNING - eIDAS extraction failed; eidas-qtsps.pem may be stale." >&2
+else
+  echo "  WARNING - python3 not found; skipping eIDAS extraction." >&2
+fi
+
+echo
+echo "Operator-fetch TSA roots (not scripted - see per-file headers for the workflow):"
+echo "  tsa-roots/universign.pem   - https://www.universign.com/repository/"
+echo "  tsa-roots/infocert.pem     - https://www.infocert.it/repository/"
+echo "  tsa-roots/swisssign.pem    - https://www.swisssign.com/en/customer-help-support/repository.html"
+echo
+echo "  Each repository is an HTML landing page; no stable direct cert URL exists."
+echo "  Open the README \"Sources of each bundle\" table and the relevant tsa-roots/*.pem"
+echo "  header for the canonical click-through path. The eIDAS LOTL extraction above"
+echo "  already pulls the qualified Universign (FR) and InfoCert (IT) certs into"
+echo "  eidas-qtsps.pem, so most deployments do NOT need these individual PEMs."
 echo
 echo "Done. Review the new bundle file headers and commit if the SHA-256s look right."
